@@ -1,5 +1,5 @@
 /* =====================================================================
-   ADARK PRIME VIDEO · Thème pour l'interface Jellyfin
+   ADARK PRIME VIDEO · Thème (couleurs du logo Adark Prime) pour l'interface Jellyfin
    S'applique à l'interface web et aux applications basées sur elle
    (navigateur, Android, LG webOS, Samsung Tizen…).
    Injecté automatiquement par tools/setup (Paramètres > Général > CSS).
@@ -11,11 +11,15 @@
   --adark-surface: #151821;
   --adark-surface-hover: #1d2130;
   --adark-line: rgba(255, 255, 255, 0.08);
-  --adark-text: #f4f1ea;
+  --adark-text: #f6f3f6;
   --adark-text-dim: #a7a9b4;
-  --adark-gold: #e3b766;
-  --adark-gold-strong: #f2cd84;
-  --adark-gold-deep: #b9893a;
+  /* Couleurs du logo Adark Prime : dégradé rose poudré vers rouge */
+  --adark-pink: #dea0c8;
+  --adark-rose: #e45579;
+  --adark-red: #e8203f;
+  --adark-red-deep: #b8152f;
+  --adark-gradient: linear-gradient(120deg, #dea0c8 0%, #e45579 50%, #e8203f 100%);
+  --adark-logo: url('__ADARK_LOGO__');
   --adark-radius: 10px;
   --adark-radius-lg: 16px;
   --adark-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.85);
@@ -32,13 +36,13 @@ body, .emby-button, .emby-input, .emby-select, .emby-textarea, h1, h2, h3, .sect
   color: var(--adark-text);
   -webkit-font-smoothing: antialiased;
 }
-::selection { background: var(--adark-gold); color: #111; }
+::selection { background: var(--adark-rose); color: #fff; }
 
 /* Barre de défilement discrète */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #2a2e3b; border-radius: 10px; border: 2px solid var(--adark-bg); }
-::-webkit-scrollbar-thumb:hover { background: var(--adark-gold-deep); }
+::-webkit-scrollbar-thumb:hover { background: var(--adark-red-deep); }
 
 /* ---------- En-tête ---------- */
 .skinHeader {
@@ -54,15 +58,13 @@ img[src*="icon-transparent"], .pageTitleWithDefaultLogo { display: none !importa
   font-size: 0 !important; /* masque le nom du serveur, remplacé ci-dessous */
 }
 .MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a:first-child::after {
-  content: 'ADARK';
-  font-size: 1.15rem;
-  font-weight: 800;
-  letter-spacing: 0.32em;
-  background: linear-gradient(100deg, var(--adark-gold-strong), var(--adark-gold) 45%, var(--adark-gold-deep));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  content: '';
+  display: block;
+  width: 104px;
+  height: 43px;
+  background: var(--adark-logo) left center / contain no-repeat;
 }
+
 .MuiAppBar-root {
   background: linear-gradient(180deg, rgba(6, 7, 11, 0.92) 0%, rgba(6, 7, 11, 0.55) 70%, transparent 100%) !important;
   backdrop-filter: blur(14px) saturate(140%);
@@ -81,7 +83,7 @@ img[src*="icon-transparent"], .pageTitleWithDefaultLogo { display: none !importa
 .emby-tab-button:hover { color: var(--adark-text) !important; }
 .emby-tab-button-active {
   color: var(--adark-text) !important;
-  box-shadow: inset 0 -2px 0 var(--adark-gold) !important;
+  box-shadow: inset 0 -2px 0 var(--adark-rose) !important;
 }
 
 /* Menu latéral */
@@ -92,7 +94,7 @@ img[src*="icon-transparent"], .pageTitleWithDefaultLogo { display: none !importa
 }
 .navMenuOption { border-radius: var(--adark-radius); margin: 2px 8px; transition: background 0.2s var(--adark-ease); }
 .navMenuOption:hover { background: var(--adark-surface-hover) !important; }
-.navMenuOption-selected { background: rgba(227, 183, 102, 0.12) !important; color: var(--adark-gold-strong) !important; }
+.navMenuOption-selected { background: rgba(228, 85, 121, 0.12) !important; color: var(--adark-pink) !important; }
 
 /* ---------- Titres de rangées ---------- */
 .sectionTitle, .sectionTitle-cards {
@@ -100,7 +102,7 @@ img[src*="icon-transparent"], .pageTitleWithDefaultLogo { display: none !importa
   letter-spacing: 0.01em;
   font-size: 1.3em !important;
 }
-.sectionTitleTextButton .material-icons { color: var(--adark-gold); }
+.sectionTitleTextButton .material-icons { color: var(--adark-rose); }
 
 /* ---------- Cartes (affiches) ---------- */
 .cardBox {
@@ -120,25 +122,25 @@ img[src*="icon-transparent"], .pageTitleWithDefaultLogo { display: none !importa
 }
 @media (hover: hover) {
   .card:hover .cardBox, .card:focus-within .cardBox { transform: translateY(-4px) scale(1.035); z-index: 2; }
-  .card:hover .cardScalable { outline: 1px solid rgba(227, 183, 102, 0.55); }
+  .card:hover .cardScalable { outline: 1px solid rgba(228, 85, 121, 0.55); }
 }
 /* Focus visible sur TV et clavier */
 .card:focus .cardBox, .card.show-focus:focus .cardBox {
   transform: scale(1.06);
 }
 .card:focus .cardScalable, .layout-tv .card:focus .cardScalable {
-  outline: 3px solid var(--adark-gold) !important;
-  box-shadow: 0 0 0 6px rgba(227, 183, 102, 0.18), var(--adark-shadow);
+  outline: 3px solid var(--adark-rose) !important;
+  box-shadow: 0 0 0 6px rgba(228, 85, 121, 0.18), var(--adark-shadow);
 }
 .cardText { color: var(--adark-text-dim) !important; }
 .cardText-first { color: var(--adark-text) !important; font-weight: 600; }
 
 /* Barre de progression « reprendre la lecture » */
 .itemProgressBarForeground, .playedIndicator {
-  background: linear-gradient(90deg, var(--adark-gold-deep), var(--adark-gold-strong)) !important;
+  background: linear-gradient(90deg, var(--adark-rose), var(--adark-red)) !important;
 }
 .itemProgressBar { background: rgba(255, 255, 255, 0.18) !important; height: 4px !important; border-radius: 4px; }
-.countIndicator, .indicator { background: var(--adark-gold) !important; color: #111 !important; }
+.countIndicator, .indicator { background: var(--adark-red) !important; color: #fff !important; }
 
 /* ---------- Boutons ---------- */
 .emby-button.raised, .button-submit {
@@ -148,24 +150,25 @@ img[src*="icon-transparent"], .pageTitleWithDefaultLogo { display: none !importa
   transition: transform 0.2s var(--adark-ease), box-shadow 0.2s var(--adark-ease), background 0.2s;
 }
 .button-submit, .emby-button.raised.button-submit {
-  background: linear-gradient(100deg, var(--adark-gold-strong), var(--adark-gold) 50%, var(--adark-gold-deep)) !important;
-  color: #15110a !important;
-  box-shadow: 0 10px 24px -12px rgba(227, 183, 102, 0.8);
+  background: var(--adark-gradient) !important;
+  color: #fff !important;
+  text-shadow: 0 1px 2px rgba(120, 0, 20, 0.35);
+  box-shadow: 0 10px 24px -12px rgba(228, 85, 121, 0.8);
 }
-.button-submit:hover { transform: translateY(-1px); box-shadow: 0 14px 30px -12px rgba(227, 183, 102, 0.9); }
+.button-submit:hover { transform: translateY(-1px); box-shadow: 0 14px 30px -12px rgba(228, 85, 121, 0.9); }
 .emby-button.raised:not(.button-submit) {
   background: rgba(255, 255, 255, 0.1) !important;
   color: var(--adark-text) !important;
   backdrop-filter: blur(8px);
 }
 .emby-button.raised:not(.button-submit):hover { background: rgba(255, 255, 255, 0.18) !important; }
-.button-flat:hover { color: var(--adark-gold-strong) !important; }
+.button-flat:hover { color: var(--adark-pink) !important; }
 
 /* Boutons ronds de la fiche (Lecture, Favori…) */
 .detailButton { border-radius: 999px !important; transition: transform 0.2s var(--adark-ease); }
 .detailButton:hover { transform: scale(1.08); }
 .btnPlay.detailButton .detailButton-icon, .mainDetailButtons .btnPlay {
-  color: var(--adark-gold-strong) !important;
+  color: var(--adark-pink) !important;
 }
 
 /* ---------- Fiche d'un film / d'une série ---------- */
@@ -181,12 +184,12 @@ img[src*="icon-transparent"], .pageTitleWithDefaultLogo { display: none !importa
 .itemName.infoText.parentNameLast, .itemName { font-weight: 800 !important; letter-spacing: -0.01em; }
 .mediaInfoItem, .itemMiscInfo { color: var(--adark-text-dim) !important; }
 .mediaInfoOfficialRating, .mediaInfoCriticRating {
-  border: 1px solid rgba(227, 183, 102, 0.6) !important;
-  color: var(--adark-gold-strong) !important;
+  border: 1px solid rgba(228, 85, 121, 0.6) !important;
+  color: var(--adark-pink) !important;
   border-radius: 4px !important;
 }
 .overview-text, .itemOverview { color: #d6d3cc !important; line-height: 1.6; max-width: 70ch; }
-.genres a, .itemGenres a, .itemDetailsGroup a { color: var(--adark-gold) !important; }
+.genres a, .itemGenres a, .itemDetailsGroup a { color: var(--adark-rose) !important; }
 
 /* ---------- Champs et formulaires ---------- */
 .emby-input, .emby-select, .emby-textarea {
@@ -197,17 +200,17 @@ img[src*="icon-transparent"], .pageTitleWithDefaultLogo { display: none !importa
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .emby-input:focus, .emby-select:focus, .emby-textarea:focus {
-  border-color: var(--adark-gold) !important;
-  box-shadow: 0 0 0 3px rgba(227, 183, 102, 0.18) !important;
+  border-color: var(--adark-rose) !important;
+  box-shadow: 0 0 0 3px rgba(228, 85, 121, 0.18) !important;
 }
-.inputLabelFocused, .selectLabelFocused, .textareaLabelFocused { color: var(--adark-gold) !important; }
-.emby-checkbox:checked + span + .checkboxOutline { background: var(--adark-gold) !important; border-color: var(--adark-gold) !important; }
+.inputLabelFocused, .selectLabelFocused, .textareaLabelFocused { color: var(--adark-rose) !important; }
+.emby-checkbox:checked + span + .checkboxOutline { background: var(--adark-rose) !important; border-color: var(--adark-rose) !important; }
 
 /* ---------- Écran de connexion ---------- */
 #loginPage {
   background:
-    radial-gradient(1200px 600px at 15% -10%, rgba(227, 183, 102, 0.16), transparent 60%),
-    radial-gradient(900px 700px at 110% 110%, rgba(84, 98, 180, 0.16), transparent 60%),
+    radial-gradient(1100px 600px at 12% -10%, rgba(222, 160, 200, 0.16), transparent 60%),
+    radial-gradient(900px 700px at 105% 110%, rgba(232, 32, 63, 0.18), transparent 60%),
     var(--adark-bg) !important;
 }
 #loginPage .padded-left.padded-right,
@@ -225,7 +228,14 @@ img[src*="icon-transparent"], .pageTitleWithDefaultLogo { display: none !importa
   backdrop-filter: blur(16px);
   box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
 }
-#loginPage h1 { font-weight: 800; letter-spacing: 0.02em; }
+#loginPage .manualLoginForm::before {
+  content: '';
+  display: block;
+  height: 96px;
+  margin: 0 auto 1.2em;
+  background: var(--adark-logo) center / contain no-repeat;
+}
+#loginPage h1 { font-weight: 700; font-size: 1.25em; color: var(--adark-text-dim); letter-spacing: 0.02em; }
 .loginDisclaimer {
   color: var(--adark-text-dim) !important;
   font-size: 0.85em;
@@ -239,8 +249,8 @@ img[src*="icon-transparent"], .pageTitleWithDefaultLogo { display: none !importa
   background: linear-gradient(0deg, rgba(0, 0, 0, 0.85), transparent) !important;
 }
 .osdHeader { background: linear-gradient(180deg, rgba(0, 0, 0, 0.7), transparent) !important; }
-.mdl-slider-background-lower, .mdl-slider::-webkit-slider-thumb { background: var(--adark-gold) !important; }
-.mdl-slider-background-lower-clear, .sliderBubble { background: var(--adark-gold) !important; color: #111 !important; }
+.mdl-slider-background-lower, .mdl-slider::-webkit-slider-thumb { background: var(--adark-rose) !important; }
+.mdl-slider-background-lower-clear, .sliderBubble { background: var(--adark-rose) !important; color: #fff !important; }
 
 /* ---------- Dialogues et menus ---------- */
 .dialog, .actionSheet, .actionSheetContent {
@@ -250,10 +260,10 @@ img[src*="icon-transparent"], .pageTitleWithDefaultLogo { display: none !importa
   box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.95) !important;
 }
 .listItem:hover, .actionSheetMenuItem:hover { background: var(--adark-surface-hover) !important; }
-.toast { background: var(--adark-surface) !important; border-left: 3px solid var(--adark-gold); border-radius: var(--adark-radius) !important; }
+.toast { background: var(--adark-surface) !important; border-left: 3px solid var(--adark-rose); border-radius: var(--adark-radius) !important; }
 
 /* Liens et accents */
-a:not(.cardImageContainer):not(.emby-button):not(.navMenuOption):hover { color: var(--adark-gold-strong); }
+a:not(.cardImageContainer):not(.emby-button):not(.navMenuOption):hover { color: var(--adark-pink); }
 .material-icons.favorite, .ratingbutton-icon-withrating { color: #ff5470 !important; }
 
 /* Respect du réglage « réduire les animations » */
@@ -264,7 +274,7 @@ a:not(.cardImageContainer):not(.emby-button):not(.navMenuOption):hover { color: 
 
 /* Avatar du profil */
 .MuiAvatar-root, .headerUserButtonRound {
-  background: linear-gradient(135deg, #2a2416, #3a2f18) !important;
-  color: var(--adark-gold-strong) !important;
-  box-shadow: 0 0 0 1px rgba(227, 183, 102, 0.45);
+  background: linear-gradient(135deg, #2a1119, #3a1420) !important;
+  color: var(--adark-pink) !important;
+  box-shadow: 0 0 0 1px rgba(228, 85, 121, 0.45);
 }

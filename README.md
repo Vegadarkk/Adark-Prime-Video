@@ -9,7 +9,7 @@ Le service de streaming privé de la famille : films, séries et animés, access
 | Brique | Rôle |
 | --- | --- |
 | **Jellyfin** (open source) | Le moteur : lecture, transcodage à la volée selon l'appareil, reprise de lecture, comptes, affiches et résumés automatiques. |
-| **Thème Adark** (`server/theme/adark.css`) | Habille l'interface Jellyfin et les applications TV basées sur elle (noir profond, accents dorés). |
+| **Thème Adark** (`server/theme/adark.css`) | Habille l'interface Jellyfin et les applications TV basées sur elle aux couleurs du logo Adark Prime (noir profond, dégradé rose vers rouge), avec le logo dans l'en-tête, sur l'écran de connexion et sur l'écran de démarrage des applications. |
 | **Outil de configuration** (`tools/setup`) | Configure tout en une commande : français, bibliothèques, comptes de la famille, contrôle parental, sécurité. |
 | **Interface Adark** (étape 2, à venir) | L'interface premium sur mesure, branchée sur l'API Jellyfin. |
 

@@ -1,6 +1,7 @@
 // Étapes de configuration du serveur. Chaque étape est idempotente :
 // relancer l'outil ne casse rien et ne réinitialise aucun mot de passe existant.
 import { readFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { Jellyfin, JellyfinError } from './jellyfin.mjs';
 import { buildPolicy, hardenAdminPolicy, PROFILES } from './profiles.mjs';
 import { generatePassword, generateStrongPassword } from './passwords.mjs';
@@ -78,11 +79,22 @@ async function configureServer(jf, cfg, log) {
 }
 
 async function configureBranding(jf, themeCssPath, log) {
-  const CustomCss = themeCssPath ? await readFile(themeCssPath, 'utf8') : '';
+  let CustomCss = '';
+  if (themeCssPath) {
+    const themeDir = dirname(themeCssPath);
+    const logo = await readFile(join(themeDir, 'adark-logo-clair-480.webp'));
+    CustomCss = (await readFile(themeCssPath, 'utf8')).replaceAll(
+      '__ADARK_LOGO__',
+      `data:image/webp;base64,${logo.toString('base64')}`
+    );
+    // Écran de démarrage des applications (TV, mobile)
+    const splash = await readFile(join(themeDir, 'adark-splash.png'));
+    await jf.upload('/Branding/Splashscreen', splash, 'image/png');
+  }
   await jf.post('/System/Configuration/Branding', {
     body: { LoginDisclaimer: LOGIN_DISCLAIMER, CustomCss, SplashscreenEnabled: true },
   });
-  log('Thème Adark appliqué à l’interface web et aux applications TV.');
+  log('Thème et logo Adark Prime appliqués (interface web, applications TV, écran de démarrage).');
 }
 
 function libraryOptions(lib, cfg) {

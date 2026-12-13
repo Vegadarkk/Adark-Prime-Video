@@ -4,7 +4,7 @@
 - Installation Windows en double-clic (Jellyfin + Node.js), configuration guidée.
 - Serveur en français, bibliothèques Films / Séries / Animés avec affiches et résumés en français.
 - Comptes privés (invisibles sur l'écran de connexion), profils adulte / ado / enfant, verrouillage anti-intrusion.
-- Connexion rapide pour les TV, thème Adark (noir et or) sur l'interface web et les applis TV compatibles.
+- Connexion rapide pour les TV, thème et logo Adark Prime (noir, dégradé rose vers rouge) sur l'interface web et les applis TV compatibles.
 - Vignettes d'aperçu sur la barre de lecture et images de chapitres.
 
 ## Étape 2 · Interface premium Adark

@@ -56,6 +56,16 @@ export class Jellyfin {
     }
   }
 
+  /** Envoie une image : l'API Jellyfin attend son contenu encodé en base64. */
+  async upload(path, buffer, contentType) {
+    const res = await fetch(this.baseUrl + path, {
+      method: 'POST',
+      headers: { Authorization: this.authHeader(), 'Content-Type': contentType },
+      body: buffer.toString('base64'),
+    });
+    if (!res.ok) throw new JellyfinError(`POST ${path} -> HTTP ${res.status} ${(await res.text()).slice(0, 300)}`, res.status);
+  }
+
   get(path, opts) { return this.request('GET', path, opts); }
   post(path, opts) { return this.request('POST', path, opts); }
 
