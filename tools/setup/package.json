@@ -1,0 +1,13 @@
+{
+  "name": "@adark/setup",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Configure un serveur Jellyfin pour Adark Prime Video : bibliothèques, comptes familiaux, contrôle parental, thème.",
+  "type": "module",
+  "bin": { "adark-setup": "./adark-setup.mjs" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "setup": "node adark-setup.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

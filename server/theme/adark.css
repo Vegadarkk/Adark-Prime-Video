@@ -1,0 +1,270 @@
+/* =====================================================================
+   ADARK PRIME VIDEO · Thème pour l'interface Jellyfin
+   S'applique à l'interface web et aux applications basées sur elle
+   (navigateur, Android, LG webOS, Samsung Tizen…).
+   Injecté automatiquement par tools/setup (Paramètres > Général > CSS).
+   ===================================================================== */
+
+:root {
+  --adark-bg: #06070b;
+  --adark-bg-elev: #0e1016;
+  --adark-surface: #151821;
+  --adark-surface-hover: #1d2130;
+  --adark-line: rgba(255, 255, 255, 0.08);
+  --adark-text: #f4f1ea;
+  --adark-text-dim: #a7a9b4;
+  --adark-gold: #e3b766;
+  --adark-gold-strong: #f2cd84;
+  --adark-gold-deep: #b9893a;
+  --adark-radius: 10px;
+  --adark-radius-lg: 16px;
+  --adark-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.85);
+  --adark-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --adark-font: 'Inter', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}
+
+/* ---------- Base ---------- */
+html, body, .backgroundContainer, .mainAnimatedPages, .page {
+  background-color: var(--adark-bg) !important;
+}
+body, .emby-button, .emby-input, .emby-select, .emby-textarea, h1, h2, h3, .sectionTitle {
+  font-family: var(--adark-font) !important;
+  color: var(--adark-text);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--adark-gold); color: #111; }
+
+/* Barre de défilement discrète */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2a2e3b; border-radius: 10px; border: 2px solid var(--adark-bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--adark-gold-deep); }
+
+/* ---------- En-tête ---------- */
+.skinHeader {
+  background: linear-gradient(180deg, rgba(6, 7, 11, 0.92) 0%, rgba(6, 7, 11, 0.55) 70%, transparent 100%) !important;
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: none !important;
+}
+.skinHeader.semiTransparent { background: linear-gradient(180deg, rgba(6, 7, 11, 0.8), transparent) !important; }
+/* Logo : on remplace l'icône Jellyfin par la marque ADARK */
+img[src*="icon-transparent"], .pageTitleWithDefaultLogo { display: none !important; }
+.MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a:first-child {
+  font-size: 0 !important; /* masque le nom du serveur, remplacé ci-dessous */
+}
+.MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a:first-child::after {
+  content: 'ADARK';
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.32em;
+  background: linear-gradient(100deg, var(--adark-gold-strong), var(--adark-gold) 45%, var(--adark-gold-deep));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.MuiAppBar-root {
+  background: linear-gradient(180deg, rgba(6, 7, 11, 0.92) 0%, rgba(6, 7, 11, 0.55) 70%, transparent 100%) !important;
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+.MuiAppBar-root .MuiButton-root { border-radius: 999px; text-transform: none; font-weight: 600; }
+.MuiAppBar-root .MuiButton-root:hover { background: rgba(255, 255, 255, 0.08); }
+
+/* Onglets (Accueil, Favoris…) */
+.emby-tab-button {
+  color: var(--adark-text-dim) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em;
+  transition: color 0.25s var(--adark-ease);
+}
+.emby-tab-button:hover { color: var(--adark-text) !important; }
+.emby-tab-button-active {
+  color: var(--adark-text) !important;
+  box-shadow: inset 0 -2px 0 var(--adark-gold) !important;
+}
+
+/* Menu latéral */
+.mainDrawer {
+  background: rgba(10, 11, 16, 0.96) !important;
+  backdrop-filter: blur(18px);
+  border-right: 1px solid var(--adark-line);
+}
+.navMenuOption { border-radius: var(--adark-radius); margin: 2px 8px; transition: background 0.2s var(--adark-ease); }
+.navMenuOption:hover { background: var(--adark-surface-hover) !important; }
+.navMenuOption-selected { background: rgba(227, 183, 102, 0.12) !important; color: var(--adark-gold-strong) !important; }
+
+/* ---------- Titres de rangées ---------- */
+.sectionTitle, .sectionTitle-cards {
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+  font-size: 1.3em !important;
+}
+.sectionTitleTextButton .material-icons { color: var(--adark-gold); }
+
+/* ---------- Cartes (affiches) ---------- */
+.cardBox {
+  border-radius: var(--adark-radius) !important;
+  transition: transform 0.35s var(--adark-ease), filter 0.35s var(--adark-ease);
+  will-change: transform;
+}
+.cardScalable, .cardImageContainer, .cardContent, .cardPadder {
+  border-radius: var(--adark-radius) !important;
+  overflow: hidden;
+}
+.cardImageContainer { background-color: var(--adark-surface) !important; }
+.cardScalable {
+  box-shadow: var(--adark-shadow);
+  outline: 1px solid var(--adark-line);
+  outline-offset: -1px;
+}
+@media (hover: hover) {
+  .card:hover .cardBox, .card:focus-within .cardBox { transform: translateY(-4px) scale(1.035); z-index: 2; }
+  .card:hover .cardScalable { outline: 1px solid rgba(227, 183, 102, 0.55); }
+}
+/* Focus visible sur TV et clavier */
+.card:focus .cardBox, .card.show-focus:focus .cardBox {
+  transform: scale(1.06);
+}
+.card:focus .cardScalable, .layout-tv .card:focus .cardScalable {
+  outline: 3px solid var(--adark-gold) !important;
+  box-shadow: 0 0 0 6px rgba(227, 183, 102, 0.18), var(--adark-shadow);
+}
+.cardText { color: var(--adark-text-dim) !important; }
+.cardText-first { color: var(--adark-text) !important; font-weight: 600; }
+
+/* Barre de progression « reprendre la lecture » */
+.itemProgressBarForeground, .playedIndicator {
+  background: linear-gradient(90deg, var(--adark-gold-deep), var(--adark-gold-strong)) !important;
+}
+.itemProgressBar { background: rgba(255, 255, 255, 0.18) !important; height: 4px !important; border-radius: 4px; }
+.countIndicator, .indicator { background: var(--adark-gold) !important; color: #111 !important; }
+
+/* ---------- Boutons ---------- */
+.emby-button.raised, .button-submit {
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em;
+  transition: transform 0.2s var(--adark-ease), box-shadow 0.2s var(--adark-ease), background 0.2s;
+}
+.button-submit, .emby-button.raised.button-submit {
+  background: linear-gradient(100deg, var(--adark-gold-strong), var(--adark-gold) 50%, var(--adark-gold-deep)) !important;
+  color: #15110a !important;
+  box-shadow: 0 10px 24px -12px rgba(227, 183, 102, 0.8);
+}
+.button-submit:hover { transform: translateY(-1px); box-shadow: 0 14px 30px -12px rgba(227, 183, 102, 0.9); }
+.emby-button.raised:not(.button-submit) {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: var(--adark-text) !important;
+  backdrop-filter: blur(8px);
+}
+.emby-button.raised:not(.button-submit):hover { background: rgba(255, 255, 255, 0.18) !important; }
+.button-flat:hover { color: var(--adark-gold-strong) !important; }
+
+/* Boutons ronds de la fiche (Lecture, Favori…) */
+.detailButton { border-radius: 999px !important; transition: transform 0.2s var(--adark-ease); }
+.detailButton:hover { transform: scale(1.08); }
+.btnPlay.detailButton .detailButton-icon, .mainDetailButtons .btnPlay {
+  color: var(--adark-gold-strong) !important;
+}
+
+/* ---------- Fiche d'un film / d'une série ---------- */
+.itemBackdrop {
+  filter: saturate(110%);
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+}
+.detailPagePrimaryContainer, .detailPageSecondaryContainer { background: transparent !important; }
+.layout-desktop .detailPagePrimaryContainer, .layout-tv .detailPagePrimaryContainer {
+  background: linear-gradient(180deg, transparent, var(--adark-bg) 85%) !important;
+}
+.itemName.infoText.parentNameLast, .itemName { font-weight: 800 !important; letter-spacing: -0.01em; }
+.mediaInfoItem, .itemMiscInfo { color: var(--adark-text-dim) !important; }
+.mediaInfoOfficialRating, .mediaInfoCriticRating {
+  border: 1px solid rgba(227, 183, 102, 0.6) !important;
+  color: var(--adark-gold-strong) !important;
+  border-radius: 4px !important;
+}
+.overview-text, .itemOverview { color: #d6d3cc !important; line-height: 1.6; max-width: 70ch; }
+.genres a, .itemGenres a, .itemDetailsGroup a { color: var(--adark-gold) !important; }
+
+/* ---------- Champs et formulaires ---------- */
+.emby-input, .emby-select, .emby-textarea {
+  background: var(--adark-surface) !important;
+  border: 1px solid var(--adark-line) !important;
+  border-radius: var(--adark-radius) !important;
+  color: var(--adark-text) !important;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.emby-input:focus, .emby-select:focus, .emby-textarea:focus {
+  border-color: var(--adark-gold) !important;
+  box-shadow: 0 0 0 3px rgba(227, 183, 102, 0.18) !important;
+}
+.inputLabelFocused, .selectLabelFocused, .textareaLabelFocused { color: var(--adark-gold) !important; }
+.emby-checkbox:checked + span + .checkboxOutline { background: var(--adark-gold) !important; border-color: var(--adark-gold) !important; }
+
+/* ---------- Écran de connexion ---------- */
+#loginPage {
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(227, 183, 102, 0.16), transparent 60%),
+    radial-gradient(900px 700px at 110% 110%, rgba(84, 98, 180, 0.16), transparent 60%),
+    var(--adark-bg) !important;
+}
+#loginPage .padded-left.padded-right,
+#loginPage .manualLoginForm,
+#loginPage .readOnlyContent {
+  max-width: 420px;
+  margin-left: auto;
+  margin-right: auto;
+}
+#loginPage .manualLoginForm {
+  background: rgba(16, 18, 26, 0.75);
+  border: 1px solid var(--adark-line);
+  border-radius: var(--adark-radius-lg);
+  padding: 2em 2em 1.5em !important;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+}
+#loginPage h1 { font-weight: 800; letter-spacing: 0.02em; }
+.loginDisclaimer {
+  color: var(--adark-text-dim) !important;
+  font-size: 0.85em;
+  max-width: 420px;
+  margin: 1.5em auto 0 !important;
+  text-align: center;
+}
+
+/* ---------- Lecteur ---------- */
+.videoOsdBottom, .osdHeader {
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.85), transparent) !important;
+}
+.osdHeader { background: linear-gradient(180deg, rgba(0, 0, 0, 0.7), transparent) !important; }
+.mdl-slider-background-lower, .mdl-slider::-webkit-slider-thumb { background: var(--adark-gold) !important; }
+.mdl-slider-background-lower-clear, .sliderBubble { background: var(--adark-gold) !important; color: #111 !important; }
+
+/* ---------- Dialogues et menus ---------- */
+.dialog, .actionSheet, .actionSheetContent {
+  background: var(--adark-bg-elev) !important;
+  border: 1px solid var(--adark-line);
+  border-radius: var(--adark-radius-lg) !important;
+  box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.95) !important;
+}
+.listItem:hover, .actionSheetMenuItem:hover { background: var(--adark-surface-hover) !important; }
+.toast { background: var(--adark-surface) !important; border-left: 3px solid var(--adark-gold); border-radius: var(--adark-radius) !important; }
+
+/* Liens et accents */
+a:not(.cardImageContainer):not(.emby-button):not(.navMenuOption):hover { color: var(--adark-gold-strong); }
+.material-icons.favorite, .ratingbutton-icon-withrating { color: #ff5470 !important; }
+
+/* Respect du réglage « réduire les animations » */
+@media (prefers-reduced-motion: reduce) {
+  .cardBox, .emby-button, .detailButton { transition: none !important; }
+  .card:hover .cardBox { transform: none !important; }
+}
+
+/* Avatar du profil */
+.MuiAvatar-root, .headerUserButtonRound {
+  background: linear-gradient(135deg, #2a2416, #3a2f18) !important;
+  color: var(--adark-gold-strong) !important;
+  box-shadow: 0 0 0 1px rgba(227, 183, 102, 0.45);
+}

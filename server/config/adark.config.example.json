@@ -1,0 +1,14 @@
+{
+  "serveur": { "url": "http://localhost:8096", "nom": "Adark Prime Video" },
+  "admin": { "nom": "adark" },
+  "bibliotheques": [
+    { "nom": "Films", "type": "films", "dossiers": ["D:\\Films"] },
+    { "nom": "Séries", "type": "series", "dossiers": ["D:\\Series"] },
+    { "nom": "Animés", "type": "animes", "dossiers": ["E:\\Animes", "E:\\Mangas"] }
+  ],
+  "famille": [
+    { "nom": "Sarah", "profil": "adulte" },
+    { "nom": "Lea", "profil": "ado" },
+    { "nom": "Noah", "profil": "enfant" }
+  ]
+}

@@ -1,0 +1,8 @@
+# Identifiants générés : ne jamais publier
+secrets/
+# Configuration locale (chemins de vos disques, prénoms)
+server/config/adark.config.json
+server/docker/.env
+node_modules/
+.DS_Store
+Thumbs.db

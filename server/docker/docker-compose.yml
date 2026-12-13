@@ -1,0 +1,27 @@
+# Pour le futur serveur dédié (Linux, NAS Synology/Unraid…).
+# Sur le PC Windows actuel, utilisez plutôt Installer-Adark.cmd (installation native,
+# meilleure accélération matérielle).
+#
+#   cp .env.example .env   # puis adaptez les chemins
+#   docker compose up -d
+#   node ../../tools/setup/adark-setup.mjs --config ../config/adark.config.json
+#
+# Dans adark.config.json, les dossiers sont alors /media/films, /media/series, /media/animes.
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: adark-jellyfin
+    restart: unless-stopped
+    ports:
+      - "8096:8096"
+    environment:
+      - TZ=Europe/Paris
+    volumes:
+      - ${ADARK_DATA:-./data}/config:/config
+      - ${ADARK_DATA:-./data}/cache:/cache
+      - ${ADARK_FILMS}:/media/films:ro
+      - ${ADARK_SERIES}:/media/series:ro
+      - ${ADARK_ANIMES}:/media/animes:ro
+    # Accélération matérielle Intel/AMD (décommentez si le serveur en dispose) :
+    # devices:
+    #   - /dev/dri:/dev/dri
