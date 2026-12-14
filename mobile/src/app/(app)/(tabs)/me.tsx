@@ -169,6 +169,7 @@ function Toggle({ icon, label, value, onChange }: { icon: IconName; label: strin
         trackColor={{ false: '#2a2e3b', true: colors.rose }}
         thumbColor="#fff"
         ios_backgroundColor="#2a2e3b"
+        {...({ activeThumbColor: '#fff' } as object)}
       />
     </View>
   );

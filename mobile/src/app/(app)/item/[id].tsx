@@ -48,8 +48,9 @@ export default function ItemScreen() {
   });
   const heroH = Math.min(width * 0.82, 520) + insets.top;
   const parallax = useAnimatedStyle(() => ({
+    opacity: interpolate(scrollY.value, [heroH * 0.35, heroH * 0.95], [1, 0], 'clamp'),
     transform: [
-      { translateY: interpolate(scrollY.value, [-200, 0, heroH], [-100, 0, heroH * 0.45], 'clamp') },
+      { translateY: interpolate(scrollY.value, [-200, 0, heroH], [-100, 0, -heroH * 0.4], { extrapolateLeft: 'clamp', extrapolateRight: 'extend' }) },
       { scale: interpolate(scrollY.value, [-200, 0], [1.35, 1], 'clamp') },
     ],
   }));

@@ -364,15 +364,17 @@ export default function PlayerScreen() {
   return (
     <View style={styles.root}>
       <StatusBar hidden />
-      <VideoView
-        ref={videoRef}
-        player={player}
-        style={StyleSheet.absoluteFill}
-        nativeControls={false}
-        contentFit="contain"
-        allowsPictureInPicture
-        startsPictureInPictureAutomatically
-      />
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <VideoView
+          ref={videoRef}
+          player={player}
+          style={styles.video}
+          nativeControls={false}
+          contentFit="contain"
+          allowsPictureInPicture
+          startsPictureInPictureAutomatically
+        />
+      </View>
 
       {/* Zone de toucher (afficher / masquer, double toucher pour avancer) */}
       <Pressable
@@ -565,6 +567,7 @@ function SeekRipple({ side, total, onDone }: { side: 'l' | 'r'; total: number; o
 }
 
 const styles = StyleSheet.create({
+  video: { width: '100%', height: '100%' },
   root: { flex: 1, backgroundColor: '#000' },
   loading: { backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' },
   buffering: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },

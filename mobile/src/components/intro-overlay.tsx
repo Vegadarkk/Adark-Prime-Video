@@ -2,7 +2,7 @@ import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text } from 'react-native';
-import Animated, { FadeIn, runOnJS, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { colors, fonts } from '@/theme';
 
@@ -53,7 +53,7 @@ export function IntroOverlay({ onReady, onDone }: { onReady: () => void; onDone:
   const skipStyle = useAnimatedStyle(() => ({ opacity: skipOpacity.value }));
 
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, styles.root, style]} entering={FadeIn.duration(1)}>
+    <Animated.View style={[StyleSheet.absoluteFill, styles.root, style]}>
       <Pressable style={StyleSheet.absoluteFill} onPress={finish} accessibilityLabel="Passer l'intro">
         <VideoView
           player={player}
