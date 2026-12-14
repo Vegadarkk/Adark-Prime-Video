@@ -75,18 +75,21 @@ export class JellyfinError extends Error {
 
 /** Normalise une adresse saisie à la main : schéma, port par défaut, slash final. */
 export function normalizeServerUrl(input: string): string[] {
-  let raw = input.trim().replace(/\/+$/, '');
-  if (!raw) return [];
-  const hasScheme = /^https?:\/\//i.test(raw);
-  const candidates: string[] = [];
-  if (hasScheme) candidates.push(raw);
-  else {
-    // Adresse nue : on essaie HTTPS puis HTTP, avec et sans le port Jellyfin.
-    const hasPort = /:\d+$/.test(raw.split('/')[0]);
-    candidates.push(`https://${raw}`, `http://${raw}`);
-    if (!hasPort) candidates.push(`http://${raw}:8096`);
+  const raw = input.trim().replace(/\/+$/, '');
+  const m = /^(https?:\/\/)?([^/\s]+)(\/\S*)?$/i.exec(raw);
+  if (!m) return [];
+  const [, scheme, host, path = ''] = m;
+  // Adresse nue : on essaie HTTPS puis HTTP, avec et sans le port Jellyfin.
+  const bases = scheme
+    ? [`${scheme.toLowerCase()}${host}`]
+    : [`https://${host}`, `http://${host}`, ...(/:\d+$/.test(host) ? [] : [`http://${host}:8096`])];
+  const out: string[] = [];
+  for (const base of bases) {
+    out.push(base + path);
+    // L'interface web Adark sert l'API Jellyfin sous /jf (même origine).
+    if (!path) out.push(`${base}/jf`);
   }
-  return candidates;
+  return out;
 }
 
 async function timeoutFetch(url: string, init: RequestInit = {}, ms = 8000): Promise<Response> {
@@ -377,9 +380,8 @@ export class JellyfinClient {
   }
 
   mediaSegments(id: string) {
-    return this.request<{ Items: MediaSegment[] }>(`/MediaSegments/${id}`, {
-      query: { includeSegmentTypes: ['Intro', 'Outro', 'Recap', 'Preview'] },
-    });
+    // Sans filtre : Jellyfin renvoie 400 quand includeSegmentTypes est une liste.
+    return this.request<{ Items: MediaSegment[] }>(`/MediaSegments/${id}`);
   }
 
   subtitleEvents(itemId: string, mediaSourceId: string, index: number) {

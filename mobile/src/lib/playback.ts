@@ -83,13 +83,14 @@ export async function resolveStream(
   itemId: string,
   opts: { maxBitrate: number; startTicks?: number; audioIndex?: number; subtitleIndex?: number; mediaSourceId?: string },
 ): Promise<StreamPlan> {
-  const ask = (enableDirectPlay: boolean) => c.playbackInfo(itemId, {
+  // MediaSourceId est indispensable : sans lui Jellyfin ignore les index de pistes audio et sous-titres.
+  const ask = (enableDirectPlay: boolean, mediaSourceId = opts.mediaSourceId ?? itemId) => c.playbackInfo(itemId, {
     DeviceProfile: deviceProfile(opts.maxBitrate),
     MaxStreamingBitrate: opts.maxBitrate,
     StartTimeTicks: opts.startTicks ?? 0,
     AudioStreamIndex: opts.audioIndex,
     SubtitleStreamIndex: opts.subtitleIndex,
-    MediaSourceId: opts.mediaSourceId,
+    MediaSourceId: mediaSourceId,
     EnableDirectPlay: enableDirectPlay,
     EnableDirectStream: true,
     EnableTranscoding: true,
@@ -113,7 +114,7 @@ export async function resolveStream(
     source.MediaStreams?.find((s) => s.Type === 'Audio')?.Index;
   if (opts.audioIndex !== undefined && opts.audioIndex !== firstDefaultAudio && !source.TranscodingUrl) {
     // Autre langue demandée : on passe par le serveur pour sélectionner la piste.
-    info = await ask(false);
+    info = await ask(false, source.Id);
     source = info.MediaSources[0] ?? source;
   }
 

@@ -1,56 +1,53 @@
-# Welcome to your Expo app 👋
+# Adark Prime Video, l'application mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Application native Android et iPhone (et version web de secours), branchée sur le serveur Jellyfin de la maison, aux couleurs Adark Prime.
 
-## Get started
+## Ce qu'elle fait
 
-1. Install dependencies
+- **Connexion** : adresse du serveur (détection automatique `https`, `http`, port 8096), prénom et mot de passe, ou **connexion par code** (Quick Connect) validée depuis un autre appareil déjà connecté.
+- **Profils** : plusieurs membres de la famille sur le même téléphone, écran « Qui regarde ? », bascule en un geste. Les jetons sont gardés dans le coffre sécurisé du téléphone.
+- **Accueil** : grande affiche animée (logo du titre, genres, Lecture, Ma liste), Reprendre, À suivre, Ma liste, Nouveautés par bibliothèque, recommandations.
+- **Fiches** : film ou série avec logo, badges (4K, HDR, 5.1, ST), reprise avec barre de progression, saisons et épisodes, distribution, titres similaires, Ma liste, Marquer vu, bande-annonce.
+- **Lecteur sur mesure** : plein écran paysage, double toucher pour ±10 s, barre avec aperçu des images, pistes audio et sous-titres, vitesse, **Passer l'intro / le récapitulatif**, **épisode suivant** avec compte à rebours, image dans l'image, reprise synchronisée avec le serveur (on reprend sur la TV là où on s'est arrêté sur le téléphone).
+- **Recherche**, **Ma liste**, **bibliothèques** avec tri et genres.
+- **Mon espace** : qualité vidéo (pour la 4G), épisode suivant automatique, passer les génériques automatiquement, taille des sous-titres, vibrations, intro au lancement, **connecter une TV** en validant son code.
 
-   ```bash
-   npm install
-   ```
+## Installer sur Android
 
-2. Start the app
+1. Récupérez `adark-prime-video.apk` (dans les fichiers du projet, ou dans l'onglet **Actions** de GitHub : dernière exécution « Application mobile », section *Artifacts*).
+2. Ouvrez-le sur le téléphone, autorisez « Installer des applications inconnues » pour le navigateur ou le gestionnaire de fichiers.
+3. Lancez **Adark Prime Video**, saisissez l'adresse du serveur (par exemple `192.168.1.20:8096` à la maison).
 
-   ```bash
-   npx expo start
-   ```
+Les mises à jour s'installent par-dessus, sans perdre les comptes.
 
-In the output, you'll find options to open the app in a
+## iPhone et iPad
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Apple n'autorise pas l'installation d'un fichier comme sur Android. Deux options :
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- **TestFlight** (recommandé) : nécessite un compte Apple Developer (99 € par an). L'application est alors installable sur les iPhone de la famille par simple invitation. Commande : `npx eas build --platform ios` puis `npx eas submit`.
+- **Expo Go** pour tester sans compte payant : `npx expo start`, puis scanner le QR code avec l'application Expo Go.
 
-## Get a fresh project
+## Pour les développeurs
 
-When you're ready, run:
+Expo SDK 58, React Native 0.88, expo-router, expo-video, TanStack Query, Reanimated.
 
 ```bash
-npm run reset-project
+npm install
+npx expo start            # développement (Expo Go ou build de dev)
+npm run typecheck         # TypeScript
+npm run lint              # ESLint (règles React Compiler)
+npm run apk               # APK Android de production (SDK Android requis)
+npx expo export -p web    # version web
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Arborescence :
 
-### Other setup steps
+| Dossier | Contenu |
+| --- | --- |
+| `src/app` | Écrans (routes expo-router) : connexion, profils, onglets, fiche, lecteur |
+| `src/components` | Affiche animée, rangées, cartes, boutons, barre de lecture, sous-titres |
+| `src/lib` | Client Jellyfin, session et profils, réglages, requêtes, choix du flux de lecture |
+| `src/theme` | Couleurs, typographie (Inter), espacements |
+| `assets` | Logo, icônes, écran de démarrage, intro vidéo |
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Le dossier `android/` est généré par `expo prebuild` et n'est pas versionné.
