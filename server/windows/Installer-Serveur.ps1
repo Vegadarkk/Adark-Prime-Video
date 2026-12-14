@@ -43,7 +43,11 @@ if (-not $isAdmin) {
   $argsList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"")
   if ($ConfigPath) { $argsList += @('-ConfigPath', "`"$ConfigPath`"") }
   if ($Reconfigurer) { $argsList += '-Reconfigurer' }
-  Start-Process powershell.exe -Verb RunAs -ArgumentList $argsList
+  try { Start-Process powershell.exe -Verb RunAs -ArgumentList $argsList }
+  catch {
+    Write-Host "`n   Autorisation refusée : relancez et cliquez sur « Oui » dans la fenêtre Windows." -ForegroundColor Red
+    Read-Host "`nAppuyez sur Entrée pour fermer"
+  }
   exit
 }
 

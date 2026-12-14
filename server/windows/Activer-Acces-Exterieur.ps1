@@ -34,7 +34,11 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
 if (-not $isAdmin) {
   $argsList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"")
   if ($Desactiver) { $argsList += '-Desactiver' }
-  Start-Process powershell.exe -Verb RunAs -ArgumentList $argsList
+  try { Start-Process powershell.exe -Verb RunAs -ArgumentList $argsList }
+  catch {
+    Write-Host "`n   Autorisation refusée : relancez et cliquez sur « Oui » dans la fenêtre Windows." -ForegroundColor Red
+    Read-Host "`nAppuyez sur Entrée pour fermer"
+  }
   exit
 }
 
