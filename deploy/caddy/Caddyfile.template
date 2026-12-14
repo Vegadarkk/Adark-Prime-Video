@@ -1,0 +1,36 @@
+# Adark Prime Video · accès extérieur en HTTPS (certificat Let's Encrypt automatique).
+# {DOMAINE} est remplacé par le nom de domaine choisi (ex. adark.duckdns.org).
+{
+	email {EMAIL}
+}
+
+{DOMAINE} {
+	# Compression des pages et de l'API (jamais des vidéos, déjà compressées).
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "same-origin"
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+
+	# Le tableau de bord d'origine de Jellyfin n'est pas exposé sur Internet
+	# (l'administration se fait depuis l'application Adark ou depuis la maison).
+	@jellyfinWeb path /jf/web /jf/web/*
+	respond @jellyfinWeb 404
+
+	reverse_proxy {UPSTREAM} {
+		# Flux vidéo transmis sans mise en mémoire tampon.
+		flush_interval -1
+	}
+
+	log {
+		output file {LOGS}/acces.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+	}
+}

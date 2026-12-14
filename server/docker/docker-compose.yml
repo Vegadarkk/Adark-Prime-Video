@@ -2,8 +2,9 @@
 # Sur le PC Windows actuel, utilisez plutôt Installer-Adark.cmd (installation native,
 # meilleure accélération matérielle).
 #
-#   cp .env.example .env   # puis adaptez les chemins
-#   docker compose up -d
+#   cp .env.example .env                          # puis adaptez les chemins
+#   docker compose up -d                          # Jellyfin + application Adark (port 8080)
+#   docker compose --profile exterieur up -d      # + accès extérieur HTTPS (ports 80/443)
 #   node ../../tools/setup/adark-setup.mjs --config ../config/adark.config.json
 #
 # Dans adark.config.json, les dossiers sont alors /media/films, /media/series, /media/animes.
@@ -13,7 +14,7 @@ services:
     container_name: adark-jellyfin
     restart: unless-stopped
     ports:
-      - "8096:8096"
+      - "8096:8096" # applis TV Jellyfin sur le réseau local
     environment:
       - TZ=Europe/Paris
     volumes:
@@ -25,3 +26,28 @@ services:
     # Accélération matérielle Intel/AMD (décommentez si le serveur en dispose) :
     # devices:
     #   - /dev/dri:/dev/dri
+
+  web:
+    build: ../../web
+    container_name: adark-web
+    restart: unless-stopped
+    depends_on: [jellyfin]
+    environment:
+      - JELLYFIN_URL=http://jellyfin:8096
+    ports:
+      - "8080:8080"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: adark-caddy
+    profiles: [exterieur]
+    restart: unless-stopped
+    depends_on: [web]
+    environment:
+      - ADARK_DOMAINE=${ADARK_DOMAINE}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ../../deploy/caddy/Caddyfile.docker:/etc/caddy/Caddyfile:ro
+      - ${ADARK_DATA:-./data}/caddy:/data

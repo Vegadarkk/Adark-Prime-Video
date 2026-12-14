@@ -6,7 +6,8 @@
   2. Installe Node.js (nécessaire à l'outil de configuration) si besoin.
   3. Crée la configuration (dossiers vidéo, comptes de la famille) au premier lancement.
   4. Configure tout : français, bibliothèques, comptes privés, contrôle parental, thème Adark.
-  5. Ouvre le pare-feu sur le réseau domestique et affiche l'adresse du serveur.
+  5. Ouvre le pare-feu sur le réseau domestique.
+  6. Installe l'application Adark Prime Video (interface premium) et la lance au démarrage du PC.
 
   Lancement : double-cliquer sur Installer-Adark.cmd à la racine du dépôt.
   Relancer le script plus tard ne casse rien : il met simplement la configuration à jour.
@@ -28,6 +29,8 @@ $ProgressPreference = 'SilentlyContinue'
 $RepoRoot = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 if (-not $ConfigPath) { $ConfigPath = Join-Path $RepoRoot 'server\config\adark.config.json' }
 $ServerUrl = 'http://localhost:8096'
+$AppPort = 8080
+$AppUrl = "http://localhost:$AppPort"
 
 function Write-Step($text) { Write-Host "`n>> $text" -ForegroundColor Yellow }
 function Write-Ok($text) { Write-Host "   OK  $text" -ForegroundColor Green }
@@ -185,6 +188,44 @@ if (-not (Get-NetFirewallRule -DisplayName 'Adark Prime Video' -ErrorAction Sile
 }
 Write-Ok 'Port 8096 ouvert sur le réseau privé (pas sur Internet).'
 
+# --- 6. Application Adark Prime Video ---
+Write-Step 'Application Adark Prime Video'
+$web = Join-Path $RepoRoot 'web'
+Push-Location $web
+try {
+  Write-Info 'Installation des composants (1 à 2 minutes la première fois)...'
+  & npm ci --no-audit --no-fund --loglevel=error | Out-Host
+  if ($LASTEXITCODE -ne 0) { throw "Échec de l'installation des composants de l'application (npm ci)." }
+  & npm run build --silent | Out-Host
+  if ($LASTEXITCODE -ne 0) { throw "Échec de la compilation de l'application (npm run build)." }
+} finally { Pop-Location }
+Write-Ok 'Application compilée.'
+
+# Démarrage automatique avec Windows (tâche planifiée sous le compte Système, sans session ouverte).
+$nodeExe = (Get-Command node).Source
+$serve = Join-Path $web 'server\serve.mjs'
+$taskName = 'Adark Prime Video'
+$action = New-ScheduledTaskAction -Execute $nodeExe -Argument "`"$serve`"" -WorkingDirectory $web
+$trigger = New-ScheduledTaskTrigger -AtStartup
+$principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
+  -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit ([TimeSpan]::Zero)
+Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null
+Stop-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
+Start-ScheduledTask -TaskName $taskName
+$deadline = (Get-Date).AddSeconds(40)
+do {
+  Start-Sleep -Seconds 2
+  try { $ok = (Invoke-WebRequest -UseBasicParsing -Uri "$AppUrl/healthz" -TimeoutSec 3).StatusCode -eq 200 } catch { $ok = $false }
+} until ($ok -or (Get-Date) -gt $deadline)
+if (-not $ok) { throw "L'application ne répond pas sur $AppUrl. Ouvrez le Planificateur de tâches > « $taskName » pour voir l'erreur." }
+Write-Ok "Application lancée et démarrage automatique activé ($AppUrl)."
+
+if (-not (Get-NetFirewallRule -DisplayName 'Adark Prime Video (application)' -ErrorAction SilentlyContinue)) {
+  New-NetFirewallRule -DisplayName 'Adark Prime Video (application)' -Direction Inbound -Protocol TCP -LocalPort $AppPort -Action Allow -Profile Private | Out-Null
+}
+Write-Ok "Port $AppPort ouvert sur le réseau privé."
+
 # --- Résumé ---
 $ip = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
     Where-Object { $_.PrefixOrigin -in @('Dhcp', 'Manual') -and $_.IPAddress -notmatch '^169\.' } |
@@ -193,10 +234,12 @@ $secrets = Join-Path $RepoRoot 'secrets\identifiants.txt'
 Write-Host ''
 Write-Host '   =============================================' -ForegroundColor DarkYellow
 Write-Host '   Adark Prime Video est prêt !' -ForegroundColor Green
-Write-Host "   Sur ce PC          : $ServerUrl"
-if ($ip) { Write-Host "   Sur le Wi-Fi maison : http://${ip}:8096" }
-Write-Host "   Identifiants       : $secrets"
+Write-Host "   Sur ce PC           : $AppUrl"
+if ($ip) { Write-Host "   Sur le Wi-Fi maison : http://${ip}:$AppPort" }
+if ($ip) { Write-Host "   Applis TV Jellyfin  : http://${ip}:8096" }
+Write-Host "   Identifiants        : $secrets"
+Write-Host '   Accès depuis l''extérieur : double-cliquez sur Acces-Exterieur.cmd'
 Write-Host '   =============================================' -ForegroundColor DarkYellow
-Start-Process $ServerUrl
+Start-Process $AppUrl
 if (Test-Path $secrets) { Start-Process notepad.exe $secrets }
 Read-Host "`nAppuyez sur Entrée pour fermer"
