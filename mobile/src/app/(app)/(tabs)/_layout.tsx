@@ -38,7 +38,8 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const { account } = useSession();
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
-      <Glass intensity={70} style={{ backgroundColor: 'rgba(10,11,16,0.84)' }} />
+      <Glass intensity={70} />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(10,11,16,0.8)' }]} />
       <View style={styles.hairline} />
       {state.routes.map((route, i) => {
         const focused = state.index === i;

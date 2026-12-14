@@ -13,7 +13,8 @@ export function TopBar({ scrollY, children, threshold = 60 }: { scrollY: SharedV
   return (
     <View style={[styles.wrap, { paddingTop: insets.top }]} pointerEvents="box-none">
       <Animated.View style={[StyleSheet.absoluteFill, bg]} pointerEvents="none">
-        <Glass intensity={60} style={{ backgroundColor: 'rgba(8,9,13,0.9)' }} />
+        <Glass intensity={60} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(8,9,13,0.82)' }]} />
         <View style={styles.hairline} />
       </Animated.View>
       {children}
