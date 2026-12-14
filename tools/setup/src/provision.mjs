@@ -75,6 +75,11 @@ async function configureServer(jf, cfg, log) {
     ActivityLogRetentionDays: 90,
   });
   await jf.post('/System/Configuration', { body: conf });
+  // L'application Adark (et Caddy pour l'accès extérieur) relaient les requêtes depuis cette machine :
+  // Jellyfin doit leur faire confiance pour voir la vraie adresse des appareils.
+  const net = await jf.get('/System/Configuration/network');
+  net.KnownProxies = [...new Set([...(net.KnownProxies ?? []), '127.0.0.1', '::1'])];
+  await jf.post('/System/Configuration/network', { body: net });
   log('Serveur réglé en français, connexion rapide (Quick Connect) activée.');
 }
 

@@ -6,3 +6,7 @@ server/docker/.env
 node_modules/
 .DS_Store
 Thumbs.db
+
+# Application web
+web/node_modules/
+web/dist/
