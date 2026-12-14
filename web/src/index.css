@@ -353,8 +353,8 @@ img { display: block; }
 .volume input { width: 0; opacity: 0; transition: width 0.25s var(--ease), opacity 0.2s; accent-color: var(--rose); }
 .volume:hover input, .volume input:focus { width: 90px; opacity: 1; }
 .player-panel {
-  position: absolute; right: 28px; bottom: 110px; width: min(560px, 90vw); max-height: 60vh; overflow: auto;
-  display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 22px; border-radius: 16px;
+  position: absolute; right: 28px; bottom: 110px; width: min(760px, 92vw); max-height: 60vh; overflow: auto;
+  display: grid; grid-template-columns: 1.2fr 1.2fr 0.8fr; gap: 24px; padding: 22px; border-radius: 16px;
   background: rgba(16, 18, 26, 0.94); border: 1px solid var(--line); backdrop-filter: blur(20px); animation: pop 0.18s var(--ease-out);
 }
 .player-panel h5 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); }

@@ -22,6 +22,25 @@ interface Loaded {
 }
 
 const NEXT_COUNTDOWN = 10
+
+// Qualité : le serveur réduit le fichier à la volée (aucune copie sur le disque).
+type QualityId = 'auto' | '1080' | '720' | '480'
+const QUALITIES: { id: QualityId; label: string; bitrate: number; height?: number }[] = [
+  { id: 'auto', label: 'Auto', bitrate: 120_000_000 },
+  { id: '1080', label: '1080p', bitrate: 10_000_000, height: 1080 },
+  { id: '720', label: '720p', bitrate: 4_000_000, height: 720 },
+  { id: '480', label: '480p', bitrate: 1_500_000, height: 480 },
+]
+const qualityOf = (id: QualityId) => QUALITIES.find((q) => q.id === id) ?? QUALITIES[0]
+
+/** En « Auto », débit de départ estimé d'après la connexion (Chrome, Edge, Android). */
+function autoBitrate(): { bitrate: number; height?: number } {
+  const c = (navigator as Navigator & { connection?: { downlink?: number; saveData?: boolean } }).connection
+  if (c?.saveData) return { bitrate: 1_500_000, height: 480 }
+  if (c?.downlink && c.downlink < 3) return { bitrate: 1_500_000, height: 480 }
+  if (c?.downlink && c.downlink < 7) return { bitrate: 4_000_000, height: 720 }
+  return { bitrate: 120_000_000 }
+}
 const sec = (ticks: number) => ticks / TICKS_PER_SECOND
 const ticks = (s: number) => Math.round(s * TICKS_PER_SECOND)
 
@@ -65,6 +84,11 @@ export function Player() {
   const [countdown, setCountdown] = useState(NEXT_COUNTDOWN)
   const [hover, setHover] = useState<{ x: number; t: number } | null>(null)
   const [dragging, setDragging] = useState(false)
+  const [quality, setQuality] = useState<QualityId>(() => (localStorage.getItem('adark.quality') as QualityId) || 'auto')
+  const qualityRef = useRef(quality)
+  /** Plafond posé automatiquement en mode Auto après des coupures. */
+  const autoCapRef = useRef<{ bitrate: number; height?: number } | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
 
   // ---------- Chargement ----------
   const start = useCallback(async (opts: { startSec?: number; audioIndex?: number; subtitleIndex?: number; forceTranscode?: boolean } = {}) => {
@@ -83,12 +107,16 @@ export function Player() {
     }
     const resumeTicks = item.UserData?.PlaybackPositionTicks ?? 0
     const fromParam = params.get('t')
+    const q = qualityOf(qualityRef.current)
+    const cap = q.id === 'auto' ? autoCapRef.current ?? autoBitrate() : q
     const startSec = opts.startSec ?? (fromParam !== null ? Number(fromParam) : params.get('restart') ? 0 : sec(resumeTicks))
     const info = await api.playbackInfo(item.Id, {
       // Jellyfin n'applique le choix des pistes que si la source est précisée.
       startTicks: ticks(startSec), audioIndex: opts.audioIndex, subtitleIndex: opts.subtitleIndex,
       mediaSourceId: item.MediaSources?.[0]?.Id ?? item.Id,
-      direct: !opts.forceTranscode,
+      // Une langue autre que la piste par défaut du fichier impose la conversion côté serveur.
+      direct: !opts.forceTranscode && !(opts.audioIndex !== undefined && item.MediaSources?.[0] && opts.audioIndex !== containerAudio(item.MediaSources[0])),
+      maxBitrate: cap.bitrate,
     })
     if (info.ErrorCode) throw new Error(info.ErrorCode === 'NotAllowed' ? "Ce titre n'est pas autorisé pour ce profil." : 'Lecture impossible pour ce fichier.')
     const source = info.MediaSources[0]
@@ -98,7 +126,8 @@ export function Player() {
       // En lecture directe, le navigateur joue la piste audio par défaut du fichier.
       l = { item, source, playSessionId: info.PlaySessionId, url: api.directStreamUrl(item.Id, source, info.PlaySessionId), hls: false, method: source.SupportsDirectPlay ? 'DirectPlay' : 'DirectStream', audioIndex: containerAudio(source) }
     } else if (source.TranscodingUrl) {
-      l = { item, source, playSessionId: info.PlaySessionId, url: api.withToken(source.TranscodingUrl), hls: source.TranscodingUrl.includes('.m3u8'), method: 'Transcode', audioIndex: opts.audioIndex ?? source.DefaultAudioStreamIndex }
+      const url = api.withToken(source.TranscodingUrl) + (cap.height ? `&MaxHeight=${cap.height}` : '')
+      l = { item, source, playSessionId: info.PlaySessionId, url, hls: source.TranscodingUrl.includes('.m3u8'), method: 'Transcode', audioIndex: opts.audioIndex ?? source.DefaultAudioStreamIndex }
     } else throw new Error('Ce format ne peut pas être lu sur cet appareil.')
     // Si l'on revient sur le même fichier (changement de piste), on arrête proprement l'ancien flux.
     const prev = loadedRef.current
@@ -205,7 +234,13 @@ export function Player() {
     const on: Record<string, () => void> = {
       play: () => { setPlaying(true); report('progress') },
       pause: () => { setPlaying(false); report('progress') },
-      waiting: () => setWaiting(true),
+      waiting: () => {
+        setWaiting(true)
+        // Coupure en pleine lecture (pas juste après un saut) : on la compte pour le mode Auto.
+        if (Date.now() - lastSeekRef.current > 2500 && v.currentTime > 3) stallsRef.current.push(Date.now())
+        checkStalls()
+      },
+      seeking: () => { lastSeekRef.current = Date.now() },
       playing: () => setWaiting(false),
       canplay: () => setWaiting(false),
       timeupdate: () => {
@@ -226,6 +261,33 @@ export function Player() {
     return () => { for (const [k, f] of Object.entries(on)) v.removeEventListener(k, f) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [report, start])
+
+  const lastSeekRef = useRef(0)
+  const stallsRef = useRef<number[]>([])
+  const checkStalls = () => {
+    const now = Date.now()
+    stallsRef.current = stallsRef.current.filter((t) => now - t < 90_000)
+    if (qualityRef.current !== 'auto' || stallsRef.current.length < 3) return
+    const current = autoCapRef.current ?? autoBitrate()
+    const lower = (current.height ?? 2160) > 720 ? qualityOf('720') : (current.height ?? 0) > 480 ? qualityOf('480') : null
+    if (!lower) return
+    stallsRef.current = []
+    autoCapRef.current = { bitrate: lower.bitrate, height: lower.height }
+    setNotice(`Connexion lente : qualité réduite à ${lower.label} pour éviter les coupures.`)
+    start({ startSec: video.current?.currentTime, audioIndex: loadedRef.current?.audioIndex }).catch(() => {})
+  }
+  useEffect(() => { if (notice) { const t = setTimeout(() => setNotice(null), 5000); return () => clearTimeout(t) } }, [notice])
+
+  const chooseQuality = (id: QualityId) => {
+    setPanel(false)
+    if (id === qualityRef.current) return
+    qualityRef.current = id
+    autoCapRef.current = null
+    stallsRef.current = []
+    setQuality(id)
+    localStorage.setItem('adark.quality', id)
+    start({ startSec: video.current?.currentTime, audioIndex: loadedRef.current?.audioIndex }).catch(() => {})
+  }
 
   const realDuration = duration || (source?.RunTimeTicks ? sec(source.RunTimeTicks) : item?.RunTimeTicks ? sec(item.RunTimeTicks) : 0)
 
@@ -425,6 +487,8 @@ export function Player() {
         </div>
       )}
 
+      {notice && <div className="toast" style={{ bottom: 140 }}>{notice}</div>}
+
       {activeSeg && !showNext && (
         <button className="btn btn-ghost skip-btn" onClick={() => seekTo(sec(activeSeg.EndTicks))}>
           {activeSeg.Type === 'Recap' ? 'Passer le récap' : "Passer l'intro"} <I.ChevronRight />
@@ -494,9 +558,7 @@ export function Player() {
             <span className="time">{clock(shown)} / {clock(realDuration)}</span>
             <div className="spacer" />
             {next && <button className="pbtn" onClick={goNext} aria-label="Épisode suivant" title={`Suivant : ${episodeLabel(next)}`}><I.NextEp /></button>}
-            {(audios.length > 1 || textSubs.length > 0) && (
-              <button className="pbtn" onClick={() => setPanel((p) => !p)} aria-label="Audio et sous-titres"><I.Subtitles /></button>
-            )}
+            <button className="pbtn" onClick={() => setPanel((p) => !p)} aria-label="Audio, sous-titres et qualité" title="Audio, sous-titres et qualité"><I.Subtitles /></button>
             <button className="pbtn" onClick={toggleFs} aria-label="Plein écran">{fs ? <I.ExitFullscreen /> : <I.Fullscreen />}</button>
           </div>
         </div>
@@ -515,6 +577,14 @@ export function Player() {
             <button className={subIndex === -1 ? 'on' : ''} onClick={() => chooseSub(null)}><I.Check />Désactivés</button>
             {textSubs.map((s) => (
               <button key={s.Index} className={s.Index === subIndex ? 'on' : ''} onClick={() => chooseSub(s)}><I.Check />{streamLabel(s)}{s.IsForced ? ' (forcés)' : ''}</button>
+            ))}
+          </div>
+          <div>
+            <h5>Qualité</h5>
+            {QUALITIES.map((q) => (
+              <button key={q.id} className={q.id === quality ? 'on' : ''} onClick={() => chooseQuality(q.id)}>
+                <I.Check />{q.label}{q.id === 'auto' && quality === 'auto' && autoCapRef.current ? ` (${autoCapRef.current.height}p)` : ''}
+              </button>
             ))}
           </div>
         </div>
