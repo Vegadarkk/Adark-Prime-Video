@@ -60,6 +60,7 @@ Pour tous les comptes : invisibles sur l'écran de connexion (il faut connaître
 ## Sur les autres appareils
 
 - **Navigateur** (PC, Mac, téléphone, tablette) : `http://<adresse du PC>:8080` à la maison, l'adresse HTTPS depuis l'extérieur. Sur téléphone, « Ajouter à l'écran d'accueil » l'installe comme une appli.
+- **Application mobile Adark Prime Video** (Android, iPhone) : même interface premium en natif, lecteur plein écran, profils, connexion par code. Installation et build : [mobile/README.md](mobile/README.md).
 - **TV, téléphones, tablettes** : application **Jellyfin** (Android TV, Fire TV, Apple TV via Swiftfin, LG, Samsung, iOS, Android). Sur une TV, choisissez **Connexion rapide** : un code s'affiche, validez-le depuis votre téléphone, sans taper de mot de passe à la télécommande.
 - **Depuis l'extérieur** : double-cliquez sur **`Acces-Exterieur.cmd`**, guide complet dans [docs/acces-exterieur.md](docs/acces-exterieur.md).
 
